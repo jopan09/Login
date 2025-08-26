@@ -1,5 +1,3 @@
-# Login
-Hy just join with me
 <!DOCTYPE html>
 <html lang="en">
 <head>
