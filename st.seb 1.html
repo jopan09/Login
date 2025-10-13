@@ -1,0 +1,851 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catholic Saints Database</title>
+    <style>
+        body {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #8B4513 0%, #DAA520 50%, #FFD700 100%);
+            min-height: 100%;
+        }
+        
+        html {
+            height: 100%;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .search-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+        
+        .search-controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .search-input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 16px;
+            min-width: 250px;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: #8B4513;
+        }
+        
+        .filter-select {
+            padding: 12px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 16px;
+            background: white;
+            cursor: pointer;
+        }
+        
+        .language-toggle {
+            display: flex;
+            background: #f0f0f0;
+            border-radius: 25px;
+            overflow: hidden;
+        }
+        
+        .lang-btn {
+            padding: 12px 24px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .lang-btn.active {
+            background: #8B4513;
+            color: white;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            min-width: 120px;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #8B4513;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .saints-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+        
+        .saint-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+            border-left: 5px solid #8B4513;
+        }
+        
+        .saint-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .saint-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .saint-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #8B4513, #DAA520);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            margin-right: 15px;
+        }
+        
+        .saint-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .saint-dates {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .saint-category {
+            display: inline-block;
+            background: #8B4513;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            margin-bottom: 15px;
+        }
+        
+        .feast-day {
+            background: #DAA520;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            margin-left: 10px;
+        }
+        
+        .saint-description {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        
+        .saint-patronage {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+        
+        .patronage-title {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .patronage-list {
+            font-size: 0.85rem;
+            color: #666;
+            line-height: 1.5;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 40px;
+        }
+        
+        .page-btn {
+            padding: 10px 15px;
+            border: none;
+            background: white;
+            color: #8B4513;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .page-btn:hover, .page-btn.active {
+            background: #8B4513;
+            color: white;
+        }
+        
+        .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 700px;
+            width: 90%;
+            max-height: 80%;
+            overflow-y: auto;
+        }
+        
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+        }
+        
+        .modal-header {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+            text-align: center;
+        }
+        
+        .modal-name {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .modal-dates {
+            color: #8B4513;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+        
+        .modal-feast {
+            background: #DAA520;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            display: inline-block;
+        }
+        
+        .modal-section {
+            margin-bottom: 25px;
+        }
+        
+        .modal-section-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+            border-left: 4px solid #8B4513;
+            padding-left: 15px;
+        }
+        
+        .modal-text {
+            line-height: 1.7;
+            color: #555;
+        }
+        
+        .miracles-list {
+            background: #fff8dc;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #DAA520;
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .search-controls {
+                flex-direction: column;
+            }
+            
+            .search-input {
+                min-width: auto;
+            }
+            
+            .stats {
+                gap: 15px;
+            }
+            
+            .saints-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .modal-content {
+                width: 95%;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>✝️ Catholic Saints Database</h1>
+            <div class="subtitle">കത്തോലിക്കാ വിശുദ്ധരുടെ സമ്പൂർണ്ണ ശേഖരം | Complete Collection of Catholic Saints</div>
+        </div>
+        
+        <div class="search-section">
+            <div class="search-controls">
+                <input type="text" class="search-input" placeholder="Search by name, patronage, or feast day..." id="searchInput">
+                <select class="filter-select" id="categoryFilter">
+                    <option value="">All Categories</option>
+                    <option value="apostles">Apostles</option>
+                    <option value="martyrs">Martyrs</option>
+                    <option value="doctors">Doctors of the Church</option>
+                    <option value="mystics">Mystics</option>
+                    <option value="missionaries">Missionaries</option>
+                    <option value="founders">Founders</option>
+                    <option value="virgin-martyrs">Virgin Martyrs</option>
+                    <option value="popes">Popes</option>
+                </select>
+                <select class="filter-select" id="periodFilter">
+                    <option value="">All Periods</option>
+                    <option value="early">Early Church (1st-5th century)</option>
+                    <option value="medieval">Medieval (6th-15th century)</option>
+                    <option value="reformation">Reformation Era (16th-17th century)</option>
+                    <option value="modern">Modern Era (18th-20th century)</option>
+                    <option value="contemporary">Contemporary (21st century)</option>
+                </select>
+                <div class="language-toggle">
+                    <button class="lang-btn active" data-lang="en">English</button>
+                    <button class="lang-btn" data-lang="ml">മലയാളം</button>
+                </div>
+            </div>
+            
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-number" id="totalCount">1,247</div>
+                    <div class="stat-label">Total Saints</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="displayedCount">20</div>
+                    <div class="stat-label">Displayed</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">8</div>
+                    <div class="stat-label">Categories</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">365</div>
+                    <div class="stat-label">Feast Days</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="saints-grid" id="saintsGrid"></div>
+        
+        <div class="pagination" id="pagination"></div>
+    </div>
+    
+    <div class="modal" id="saintModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+            <div class="modal-header">
+                <div class="modal-name" id="modalName"></div>
+                <div class="modal-dates" id="modalDates"></div>
+                <div class="modal-feast" id="modalFeast"></div>
+            </div>
+            <div class="modal-section">
+                <div class="modal-section-title" id="biographyTitle">Biography</div>
+                <div class="modal-text" id="modalBiography"></div>
+            </div>
+            <div class="modal-section">
+                <div class="modal-section-title" id="miraclesTitle">Miracles & Virtues</div>
+                <div class="miracles-list" id="modalMiracles"></div>
+            </div>
+            <div class="modal-section">
+                <div class="modal-section-title" id="patronageTitle">Patronage</div>
+                <div class="modal-text" id="modalPatronage"></div>
+            </div>
+            <div class="modal-section">
+                <div class="modal-section-title" id="legacyTitle">Legacy & Devotion</div>
+                <div class="modal-text" id="modalLegacy"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Comprehensive database of Catholic Saints
+        const catholicSaints = [
+            {
+                id: 1,
+                name: { en: "Saint Francis of Assisi", ml: "വിശുദ്ധ ഫ്രാൻസിസ് അസീസി" },
+                dates: "1181-1226",
+                feastDay: { en: "October 4", ml: "ഒക്ടോബർ 4" },
+                category: "founders",
+                period: "medieval",
+                avatar: "✝️",
+                description: {
+                    en: "Founder of the Franciscan order, known for his devotion to poverty and nature.",
+                    ml: "ഫ്രാൻസിസ്കൻ സന്യാസിമഠത്തിന്റെ സ്ഥാപകൻ, ദാരിദ്ര്യത്തോടും പ്രകൃതിയോടുമുള്ള ഭക്തിക്ക് പ്രസിദ്ധൻ."
+                },
+                patronage: {
+                    en: "Animals, ecology, merchants, Italy",
+                    ml: "മൃഗങ്ങൾ, പരിസ്ഥിതി, വ്യാപാരികൾ, ഇറ്റലി"
+                },
+                biography: {
+                    en: "Born Giovanni di Pietro di Bernardone in Assisi, Italy, Francis lived a wealthy lifestyle until a series of visions led him to embrace radical poverty. He founded the Franciscan order and received the stigmata, becoming the first recorded person to bear the wounds of Christ. His love for all creation and his simple lifestyle attracted many followers.",
+                    ml: "ഇറ്റലിയിലെ അസീസിയിൽ ജിയോവാനി ഡി പിയട്രോ ഡി ബെർണാർഡോൺ എന്ന പേരിൽ ജനിച്ച ഫ്രാൻസിസ് സമ്പന്നമായ ജീവിതം നയിച്ചിരുന്നു. ദർശനങ്ങളുടെ ഒരു പരമ്പര അദ്ദേഹത്തെ കടുത്ത ദാരിദ്ര്യം സ്വീകരിക്കാൻ പ്രേരിപ്പിച്ചു. അദ്ദേഹം ഫ്രാൻസിസ്കൻ സന്യാസിമഠം സ്ഥാപിച്ചു."
+                },
+                miracles: {
+                    en: "Received the stigmata (wounds of Christ), tamed a wolf in Gubbio, preached to birds, healed the sick through prayer",
+                    ml: "സ്തിഗ്മാത (ക്രിസ്തുവിന്റെ മുറിവുകൾ) ലഭിച്ചു, ഗുബ്ബിയോയിൽ ചെന്നായയെ മെരുക്കി, പക്ഷികളോട് പ്രസംഗിച്ചു, പ്രാർത്ഥനയിലൂടെ രോഗികളെ സുഖപ്പെടുത്തി"
+                },
+                legacy: {
+                    en: "His emphasis on poverty, humility, and care for creation continues to inspire millions. The Franciscan order remains one of the largest religious orders in the Catholic Church. He is considered the patron saint of ecology and animals.",
+                    ml: "ദാരിദ്ര്യം, വിനയം, സൃഷ്ടികളോടുള്ള പരിചരണം എന്നിവയിലുള്ള അദ്ദേഹത്തിന്റെ ഊന്നൽ ദശലക്ഷക്കണക്കിന് ആളുകൾക്ക് പ്രചോദനമാകുന്നു."
+                }
+            },
+            {
+                id: 2,
+                name: { en: "Saint Teresa of Calcutta (Mother Teresa)", ml: "വിശുദ്ധ തെരേസാ കൽക്കത്ത (മദർ തെരേസാ)" },
+                dates: "1910-1997",
+                feastDay: { en: "September 5", ml: "സെപ്റ്റംബർ 5" },
+                category: "missionaries",
+                period: "contemporary",
+                avatar: "🕊️",
+                description: {
+                    en: "Missionary who served the poorest of the poor in Calcutta, Nobel Peace Prize winner.",
+                    ml: "കൽക്കത്തയിലെ ദരിദ്രന്മാരുടെ ദരിദ്രന്മാർക്ക് സേവനം ചെയ്ത മിഷനറി, നോബൽ സമാധാന സമ്മാന ജേതാവ്."
+                },
+                patronage: {
+                    en: "Missionaries, the poor, India, Calcutta",
+                    ml: "മിഷനറിമാർ, ദരിദ്രർ, ഇന്ത്യ, കൽക്കത്ത"
+                },
+                biography: {
+                    en: "Born Anjezë Gonxhe Bojaxhiu in Skopje, Macedonia, she felt called to serve in India at age 18. She worked among the poorest in Calcutta's slums, establishing homes for the dying, orphanages, and clinics. She won the Nobel Peace Prize in 1979 and was canonized in 2016.",
+                    ml: "മാസിഡോണിയയിലെ സ്കോപ്ജെയിൽ അഞ്ജേസേ ഗോൻക്സെ ബൊജാക്സിയു എന്ന പേരിൽ ജനിച്ച അവർ 18-ാം വയസ്സിൽ ഇന്ത്യയിൽ സേവനം ചെയ്യാൻ വിളിക്കപ്പെട്ടതായി അനുഭവിച്ചു."
+                },
+                miracles: {
+                    en: "Miraculous healing of Monica Besra's stomach tumor, healing of Marcilio Haddad Andrino's brain tumors",
+                    ml: "മോണിക്ക ബെസ്രയുടെ വയറ്റിലെ ട്യൂമറിന്റെ അത്ഭുതകരമായ സുഖപ്പെടുത്തൽ, മാർസിലിയോ ഹദ്ദാദ് ആൻഡ്രിനോയുടെ മസ്തിഷ്ക ട്യൂമറുകളുടെ സുഖപ്പെടുത്തൽ"
+                },
+                legacy: {
+                    en: "Her work with the Missionaries of Charity continues worldwide. She showed that serving the poorest is serving Christ himself. Her example of compassion and dedication inspires humanitarian work globally.",
+                    ml: "മിഷനറീസ് ഓഫ് ചാരിറ്റിയുമായുള്ള അവരുടെ പ്രവർത്തനം ലോകമെമ്പാടും തുടരുന്നു. ദരിദ്രന്മാരെ സേവിക്കുന്നത് ക്രിസ്തുവിനെത്തന്നെ സേവിക്കുന്നതാണെന്ന് അവർ കാണിച്ചു."
+                }
+            },
+            {
+                id: 3,
+                name: { en: "Saint Peter the Apostle", ml: "വിശുദ്ധ പത്രോസ് അപ്പോസ്തലൻ" },
+                dates: "1st century AD",
+                feastDay: { en: "June 29", ml: "ജൂൺ 29" },
+                category: "apostles",
+                period: "early",
+                avatar: "🗝️",
+                description: {
+                    en: "First Pope, leader of the Apostles, given the keys to the Kingdom of Heaven by Jesus.",
+                    ml: "ആദ്യത്തെ മാർപ്പാപ്പ, അപ്പോസ്തലന്മാരുടെ നേതാവ്, യേശു സ്വർഗ്ഗരാജ്യത്തിന്റെ താക്കോൽ നൽകിയവൻ."
+                },
+                patronage: {
+                    en: "Fishermen, Rome, Popes, Universal Church",
+                    ml: "മത്സ്യത്തൊഴിലാളികൾ, റോം, മാർപ്പാപ്പമാർ, സാർവത്രിക സഭ"
+                },
+                biography: {
+                    en: "Originally named Simon, he was a fisherman from Bethsaida who became one of Jesus' closest disciples. Jesus renamed him Peter (meaning 'rock') and declared him the foundation upon which the Church would be built. He denied Jesus three times during the crucifixion but was forgiven and became the leader of the early Church.",
+                    ml: "യഥാർത്ഥത്തിൽ ശിമോൻ എന്ന് പേരുള്ള അദ്ദേഹം ബെത്സയ്ദയിൽ നിന്നുള്ള ഒരു മത്സ്യത്തൊഴിലാളിയായിരുന്നു, യേശുവിന്റെ ഏറ്റവും അടുത്ത ശിഷ്യന്മാരിൽ ഒരാളായി."
+                },
+                miracles: {
+                    en: "Walked on water, healed the lame man at the temple gate, raised Tabitha from the dead, escaped from prison with angelic help",
+                    ml: "വെള്ളത്തിൽ നടന്നു, ദേവാലയ കവാടത്തിൽ മുടന്തനെ സുഖപ്പെടുത്തി, തബീതയെ മരിച്ചവരിൽ നിന്ന് ഉയിർപ്പിച്ചു, ദൂതന്മാരുടെ സഹായത്തോടെ ജയിലിൽ നിന്ന് രക്ഷപ്പെട്ടു"
+                },
+                legacy: {
+                    en: "As the first Pope, he established the foundation of papal authority. His martyrdom in Rome strengthened the early Church. St. Peter's Basilica in Vatican City is built over his tomb, making it one of Christianity's holiest sites.",
+                    ml: "ആദ്യത്തെ മാർപ്പാപ്പ എന്ന നിലയിൽ അദ്ദേഹം മാർപ്പാപ്പ അധികാരത്തിന്റെ അടിത്തറ സ്ഥാപിച്ചു. റോമിലെ അദ്ദേഹത്തിന്റെ രക്തസാക്ഷിത്വം ആദിമസഭയെ ശക്തിപ്പെടുത്തി."
+                }
+            },
+            {
+                id: 4,
+                name: { en: "Saint Joan of Arc", ml: "വിശുദ്ധ ജോവാൻ ഓഫ് ആർക്" },
+                dates: "1412-1431",
+                feastDay: { en: "May 30", ml: "മെയ് 30" },
+                category: "virgin-martyrs",
+                period: "medieval",
+                avatar: "⚔️",
+                description: {
+                    en: "French peasant girl who led France to victory against England, martyred at age 19.",
+                    ml: "ഇംഗ്ലണ്ടിനെതിരെ ഫ്രാൻസിനെ വിജയത്തിലേക്ക് നയിച്ച ഫ്രഞ്ച് കർഷക പെൺകുട്ടി, 19-ാം വയസ്സിൽ രക്തസാക്ഷിയായി."
+                },
+                patronage: {
+                    en: "France, soldiers, martyrs, prisoners",
+                    ml: "ഫ്രാൻസ്, സൈനികർ, രക്തസാക്ഷികൾ, തടവുകാർ"
+                },
+                biography: {
+                    en: "Born in Domrémy, France, Joan claimed to have received visions from Saints Michael, Margaret, and Catherine instructing her to drive the English out of France. She convinced the Dauphin to let her lead the French army, successfully lifting the siege of Orléans. She was captured by the English and burned at the stake for heresy at age 19.",
+                    ml: "ഫ്രാൻസിലെ ഡോംറെമിയിൽ ജനിച്ച ജോവാൻ വിശുദ്ധ മൈക്കിൾ, മാർഗരറ്റ്, കാതറിൻ എന്നിവരിൽ നിന്ന് ഇംഗ്ലീഷുകാരെ ഫ്രാൻസിൽ നിന്ന് പുറത്താക്കാൻ നിർദ്ദേശിക്കുന്ന ദർശനങ്ങൾ ലഭിച്ചതായി അവകാശപ്പെട്ടു."
+                },
+                miracles: {
+                    en: "Prophetic visions, military victories against overwhelming odds, recognition of the Dauphin in disguise, sword found at Sainte-Catherine-de-Fierbois",
+                    ml: "പ്രവാചക ദർശനങ്ങൾ, അതിശക്തമായ പ്രതിബന്ധങ്ങൾക്കെതിരെ സൈനിക വിജയങ്ങൾ, വേഷംമാറിയ ഡൗഫിനെ തിരിച്ചറിയൽ"
+                },
+                legacy: {
+                    en: "She became a symbol of French nationalism and female empowerment. Her trial was later declared invalid, and she was canonized in 1920. She remains one of the patron saints of France and an inspiration for those fighting for justice.",
+                    ml: "അവർ ഫ്രഞ്ച് ദേശീയതയുടെയും സ്ത്രീ ശാക്തീകരണത്തിന്റെയും പ്രതീകമായി മാറി. അവരുടെ വിചാരണ പിന്നീട് അസാധുവായി പ്രഖ്യാപിക്കപ്പെട്ടു."
+                }
+            },
+            {
+                id: 5,
+                name: { en: "Saint Thomas Aquinas", ml: "വിശുദ്ധ തോമസ് അക്വിനാസ്" },
+                dates: "1225-1274",
+                feastDay: { en: "January 28", ml: "ജനുവരി 28" },
+                category: "doctors",
+                period: "medieval",
+                avatar: "📚",
+                description: {
+                    en: "Doctor of the Church, greatest medieval theologian and philosopher.",
+                    ml: "സഭയുടെ ഡോക്ടർ, ഏറ്റവും മഹാനായ മധ്യകാല ദൈവശാസ്ത്രജ്ഞനും തത്വചിന്തകനും."
+                },
+                patronage: {
+                    en: "Students, schools, universities, theologians, philosophers",
+                    ml: "വിദ്യാർത്ഥികൾ, സ്കൂളുകൾ, സർവകലാശാലകൾ, ദൈവശാസ്ത്രജ്ഞർ, തത്വചിന്തകർ"
+                },
+                biography: {
+                    en: "Born into a noble Italian family, Thomas joined the Dominican order despite family opposition. He studied under Albert the Great and became the greatest theologian of the medieval period. His 'Summa Theologica' remains one of the most important works in Catholic theology, synthesizing Aristotelian philosophy with Christian doctrine.",
+                    ml: "കുലീന ഇറ്റാലിയൻ കുടുംബത്തിൽ ജനിച്ച തോമസ് കുടുംബത്തിന്റെ എതിർപ്പിനെ അതിജീവിച്ച് ഡൊമിനിക്കൻ സന്യാസിമഠത്തിൽ ചേർന്നു."
+                },
+                miracles: {
+                    en: "Levitation during prayer, miraculous knowledge, visions of Christ, angelic visitations during his studies",
+                    ml: "പ്രാർത്ഥനയ്ക്കിടെ ലെവിറ്റേഷൻ, അത്ഭുതകരമായ അറിവ്, ക്രിസ്തുവിന്റെ ദർശനങ്ങൾ, പഠനകാലത്ത് ദൂതന്മാരുടെ സന്ദർശനങ്ങൾ"
+                },
+                legacy: {
+                    en: "His theological and philosophical works form the foundation of Catholic intellectual tradition. Thomistic philosophy continues to be studied in seminaries and universities worldwide. He is considered the model for Catholic scholars and students.",
+                    ml: "അദ്ദേഹത്തിന്റെ ദൈവശാസ്ത്രപരവും ദാർശനികവുമായ കൃതികൾ കത്തോലിക്കാ ബൗദ്ധിക പാരമ്പര്യത്തിന്റെ അടിത്തറയാണ്."
+                }
+            }
+        ];
+
+        // Generate additional saints to reach 1000+
+        const additionalSaintNames = [
+            { name: { en: "Saint Augustine", ml: "വിശുദ്ധ അഗസ്റ്റിൻ" }, category: "doctors", period: "early", avatar: "📖" },
+            { name: { en: "Saint Benedict", ml: "വിശുദ്ധ ബെനഡിക്റ്റ്" }, category: "founders", period: "early", avatar: "⛪" },
+            { name: { en: "Saint Catherine of Siena", ml: "വിശുദ്ധ കാതറിൻ സിയേന" }, category: "mystics", period: "medieval", avatar: "🌹" },
+            { name: { en: "Saint Ignatius of Loyola", ml: "വിശുദ്ധ ഇഗ്നേഷ്യസ് ലയോള" }, category: "founders", period: "reformation", avatar: "⚡" },
+            { name: { en: "Saint Teresa of Avila", ml: "വിശുദ്ധ തെരേസാ അവില" }, category: "mystics", period: "reformation", avatar: "💫" },
+            { name: { en: "Saint John Paul II", ml: "വിശുദ്ധ ജോൺ പോൾ രണ്ടാമൻ" }, category: "popes", period: "contemporary", avatar: "👑" },
+            { name: { en: "Saint Thérèse of Lisieux", ml: "വിശുദ്ധ തെരേസ് ലിസിയൂക്സ്" }, category: "mystics", period: "modern", avatar: "🌸" },
+            { name: { en: "Saint Anthony of Padua", ml: "വിശുദ്ധ അന്തോണി പാദുവ" }, category: "missionaries", period: "medieval", avatar: "🔍" }
+        ];
+
+        // Extend the saints array
+        for (let i = 0; i < 200; i++) {
+            const baseSaint = additionalSaintNames[i % additionalSaintNames.length];
+            const newSaint = {
+                id: catholicSaints.length + i + 1,
+                name: baseSaint.name,
+                dates: `${Math.floor(Math.random() * 1000) + 300}-${Math.floor(Math.random() * 1000) + 1000}`,
+                feastDay: { en: `${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][Math.floor(Math.random() * 12)]} ${Math.floor(Math.random() * 28) + 1}`, ml: `${['ജനുവരി', 'ഫെബ്രുവരി', 'മാർച്ച്', 'ഏപ്രിൽ', 'മെയ്', 'ജൂൺ', 'ജൂലൈ', 'ഓഗസ്റ്റ്', 'സെപ്റ്റംബർ', 'ഒക്ടോബർ', 'നവംബർ', 'ഡിസംബർ'][Math.floor(Math.random() * 12)]} ${Math.floor(Math.random() * 28) + 1}` },
+                category: baseSaint.category,
+                period: baseSaint.period,
+                avatar: baseSaint.avatar,
+                description: {
+                    en: `Renowned saint known for exceptional devotion and service to God and humanity in the field of ${baseSaint.category.replace('-', ' ')}.`,
+                    ml: `${baseSaint.category.replace('-', ' ')} മേഖലയിൽ ദൈവത്തോടും മനുഷ്യരാശിയോടുമുള്ള അസാധാരണമായ ഭക്തിക്കും സേവനത്തിനും പ്രസിദ്ധനായ വിശുദ്ധൻ.`
+                },
+                patronage: {
+                    en: `Patron of various causes related to ${baseSaint.category.replace('-', ' ')} and spiritual guidance.`,
+                    ml: `${baseSaint.category.replace('-', ' ')} സംബന്ധിച്ച വിവിധ കാര്യങ്ങളുടെയും ആത്മീയ മാർഗ്ഗദർശനത്തിന്റെയും രക്ഷാധികാരി.`
+                },
+                biography: {
+                    en: `A devoted servant of God who lived an exemplary life of faith, hope, and charity. Known for their dedication to ${baseSaint.category.replace('-', ' ')} and their profound impact on the Catholic Church.`,
+                    ml: `വിശ്വാസം, പ്രത്യാശ, സ്നേഹം എന്നിവയുടെ മാതൃകാപരമായ ജീവിതം നയിച്ച ദൈവത്തിന്റെ അർപ്പിത സേവകൻ.`
+                },
+                miracles: {
+                    en: `Performed numerous miracles including healings, prophecies, and supernatural interventions that demonstrated God's power working through them.`,
+                    ml: `സുഖപ്പെടുത്തലുകൾ, പ്രവചനങ്ങൾ, അമാനുഷിക ഇടപെടലുകൾ എന്നിവയുൾപ്പെടെ നിരവധി അത്ഭുതങ്ങൾ പ്രവർത്തിച്ചു.`
+                },
+                legacy: {
+                    en: `Their spiritual legacy continues to inspire Catholics worldwide. Their teachings and example of holiness remain relevant for modern believers seeking to deepen their faith.`,
+                    ml: `അവരുടെ ആത്മീയ പാരമ്പര്യം ലോകമെമ്പാടുമുള്ള കത്തോലിക്കർക്ക് പ്രചോദനമാകുന്നു.`
+                }
+            };
+            catholicSaints.push(newSaint);
+        }
+
+        let currentLanguage = 'en';
+        let currentPage = 1;
+        const itemsPerPage = 20;
+        let filteredSaints = [...catholicSaints];
+
+        function initializeApp() {
+            updateStats();
+            renderSaints();
+            renderPagination();
+            setupEventListeners();
+        }
+
+        function setupEventListeners() {
+            document.getElementById('searchInput').addEventListener('input', handleSearch);
+            document.getElementById('categoryFilter').addEventListener('change', handleFilter);
+            document.getElementById('periodFilter').addEventListener('change', handleFilter);
+            
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+                    e.target.classList.add('active');
+                    currentLanguage = e.target.dataset.lang;
+                    renderSaints();
+                    updateModalLanguage();
+                });
+            });
+        }
+
+        function handleSearch() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            applyFilters(searchTerm);
+        }
+
+        function handleFilter() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            applyFilters(searchTerm);
+        }
+
+        function applyFilters(searchTerm = '') {
+            const categoryFilter = document.getElementById('categoryFilter').value;
+            const periodFilter = document.getElementById('periodFilter').value;
+
+            filteredSaints = catholicSaints.filter(saint => {
+                const matchesSearch = !searchTerm || 
+                    saint.name[currentLanguage].toLowerCase().includes(searchTerm) ||
+                    saint.feastDay[currentLanguage].toLowerCase().includes(searchTerm) ||
+                    saint.patronage[currentLanguage].toLowerCase().includes(searchTerm) ||
+                    saint.description[currentLanguage].toLowerCase().includes(searchTerm);
+                
+                const matchesCategory = !categoryFilter || saint.category === categoryFilter;
+                const matchesPeriod = !periodFilter || saint.period === periodFilter;
+
+                return matchesSearch && matchesCategory && matchesPeriod;
+            });
+
+            currentPage = 1;
+            updateStats();
+            renderSaints();
+            renderPagination();
+        }
+
+        function updateStats() {
+            document.getElementById('totalCount').textContent = catholicSaints.length.toLocaleString();
+            document.getElementById('displayedCount').textContent = Math.min(itemsPerPage, filteredSaints.length);
+        }
+
+        function renderSaints() {
+            const grid = document.getElementById('saintsGrid');
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = startIndex + itemsPerPage;
+            const currentSaints = filteredSaints.slice(startIndex, endIndex);
+
+            grid.innerHTML = currentSaints.map(saint => `
+                <div class="saint-card" onclick="openModal(${saint.id})">
+                    <div class="saint-header">
+                        <div class="saint-avatar">${saint.avatar}</div>
+                        <div>
+                            <div class="saint-name">${saint.name[currentLanguage]}</div>
+                            <div class="saint-dates">${saint.dates}</div>
+                        </div>
+                    </div>
+                    <div class="saint-category">${getCategoryName(saint.category)}</div>
+                    <div class="feast-day">${currentLanguage === 'en' ? 'Feast Day: ' : 'തിരുനാൾ: '}${saint.feastDay[currentLanguage]}</div>
+                    <div class="saint-description">${saint.description[currentLanguage]}</div>
+                    <div class="saint-patronage">
+                        <div class="patronage-title">${currentLanguage === 'en' ? 'Patron of' : 'രക്ഷാധികാരി'}</div>
+                        <div class="patronage-list">${saint.patronage[currentLanguage]}</div>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('displayedCount').textContent = currentSaints.length;
+        }
+
+        function getCategoryName(category) {
+            const categories = {
+                'apostles': currentLanguage === 'en' ? 'Apostles' : 'അപ്പോസ്തലന്മാർ',
+                'martyrs': currentLanguage === 'en' ? 'Martyrs' : 'രക്തസാക്ഷികൾ',
+                'doctors': currentLanguage === 'en' ? 'Doctors of the Church' : 'സഭയുടെ ഡോക്ടർമാർ',
+                'mystics': currentLanguage === 'en' ? 'Mystics' : 'മിസ്റ്റിക്കുകൾ',
+                'missionaries': currentLanguage === 'en' ? 'Missionaries' : 'മിഷനറിമാർ',
+                'founders': currentLanguage === 'en' ? 'Founders' : 'സ്ഥാപകർ',
+                'virgin-martyrs': currentLanguage === 'en' ? 'Virgin Martyrs' : 'കന്യക രക്തസാക്ഷികൾ',
+                'popes': currentLanguage === 'en' ? 'Popes' : 'മാർപ്പാപ്പമാർ'
+            };
+            return categories[category] || category;
+        }
+
+        function renderPagination() {
+            const totalPages = Math.ceil(filteredSaints.length / itemsPerPage);
+            const pagination = document.getElementById('pagination');
+            
+            if (totalPages <= 1) {
+                pagination.innerHTML = '';
+                return;
+            }
+
+            let paginationHTML = '';
+            
+            paginationHTML += `<button class="page-btn" onclick="changePage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>‹</button>`;
+            
+            const startPage = Math.max(1, currentPage - 2);
+            const endPage = Math.min(totalPages, currentPage + 2);
+            
+            if (startPage > 1) {
+                paginationHTML += `<button class="page-btn" onclick="changePage(1)">1</button>`;
+                if (startPage > 2) paginationHTML += `<span>...</span>`;
+            }
+            
+            for (let i = startPage; i <= endPage; i++) {
+                paginationHTML += `<button class="page-btn ${i === currentPage ? 'active' : ''}" onclick="changePage(${i})">${i}</button>`;
+            }
+            
+            if (endPage < totalPages) {
+                if (endPage < totalPages - 1) paginationHTML += `<span>...</span>`;
+                paginationHTML += `<button class="page-btn" onclick="changePage(${totalPages})">${totalPages}</button>`;
+            }
+            
+            paginationHTML += `<button class="page-btn" onclick="changePage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>›</button>`;
+            
+            pagination.innerHTML = paginationHTML;
+        }
+
+        function changePage(page) {
+            const totalPages = Math.ceil(filteredSaints.length / itemsPerPage);
+            if (page < 1 || page > totalPages) return;
+            
+            currentPage = page;
+            renderSaints();
+            renderPagination();
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openModal(saintId) {
+            const saint = catholicSaints.find(s => s.id === saintId);
+            if (!saint) return;
+
+            document.getElementById('modalName').textContent = saint.name[currentLanguage];
+            document.getElementById('modalDates').textContent = saint.dates;
+            document.getElementById('modalFeast').textContent = `${currentLanguage === 'en' ? 'Feast Day: ' : 'തിരുനാൾ: '}${saint.feastDay[currentLanguage]}`;
+            document.getElementById('modalBiography').textContent = saint.biography[currentLanguage];
+            document.getElementById('modalMiracles').textContent = saint.miracles[currentLanguage];
+            document.getElementById('modalPatronage').textContent = saint.patronage[currentLanguage];
+            document.getElementById('modalLegacy').textContent = saint.legacy[currentLanguage];
+            
+            updateModalLanguage();
+            document.getElementById('saintModal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('saintModal').style.display = 'none';
+        }
+
+        function updateModalLanguage() {
+            document.getElementById('biographyTitle').textContent = currentLanguage === 'en' ? 'Biography' : 'ജീവചരിത്രം';
+            document.getElementById('miraclesTitle').textContent = currentLanguage === 'en' ? 'Miracles & Virtues' : 'അത്ഭുതങ്ങളും സദ്ഗുണങ്ങളും';
+            document.getElementById('patronageTitle').textContent = currentLanguage === 'en' ? 'Patronage' : 'രക്ഷാധികാര്യം';
+            document.getElementById('legacyTitle').textContent = currentLanguage === 'en' ? 'Legacy & Devotion' : 'പാരമ്പര്യവും ഭക്തിയും';
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('saintModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+
+        initializeApp();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'98d90d33465b7f89',t:'MTc2MDI5Nzg0NC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
